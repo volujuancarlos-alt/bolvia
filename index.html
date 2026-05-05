@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bolivia — Sus 9 Departamentos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rojo:    #C8102E;
+      --amarillo:#FFD100;
+      --verde:   #007A33;
+      --negro:   #0D0D0D;
+      --crema:   #F5F0E8;
+      --texto:   #1A1A1A;
+      --gris:    #888;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Crimson Pro', serif;
+      background: var(--crema);
+      color: var(--texto);
+      min-height: 100vh;
+    }
+
+    /* ── BARRA TRICOLOR ── */
+    .tricolor {
+      display: flex;
+      height: 6px;
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+    }
+    .tricolor span { flex: 1; }
+    .tricolor span:nth-child(1) { background: var(--rojo); }
+    .tricolor span:nth-child(2) { background: var(--amarillo); }
+    .tricolor span:nth-child(3) { background: var(--verde); }
+
+    /* ── HEADER ── */
+    header {
+      padding: 80px 40px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(200,16,46,.07) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 50%, rgba(0,122,51,.07) 0%, transparent 60%),
+        radial-gradient(ellipse at 50% 100%, rgba(255,209,0,.1) 0%, transparent 50%);
+    }
+    .header-eyebrow {
+      font-size: .85rem;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: var(--gris);
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 900;
+      line-height: .95;
+      color: var(--negro);
+      position: relative;
+    }
+    header h1 em {
+      font-style: italic;
+      color: var(--rojo);
+    }
+    .header-subtitle {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      font-weight: 300;
+      color: var(--gris);
+      max-width: 500px;
+      margin-inline: auto;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 6px;
+      background: var(--negro);
+      z-index: 99;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--amarillo);
+      white-space: nowrap;
+      padding: 14px 20px 14px 0;
+      margin-right: 10px;
+      border-right: 1px solid #333;
+    }
+    nav a {
+      display: inline-block;
+      padding: 14px 16px;
+      font-size: .8rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #aaa;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color .2s;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    nav a:hover, nav a.active {
+      color: var(--amarillo);
+      border-bottom-color: var(--amarillo);
+    }
+
+    /* ── PAGES ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── HOME GRID ── */
+    #home {
+      padding: 60px 40px 100px;
+    }
+    .grid-intro {
+      font-size: 1.1rem;
+      color: var(--gris);
+      margin-bottom: 50px;
+      text-align: center;
+    }
+    .dept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 2px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .dept-card {
+      position: relative;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .dept-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .5s ease, filter .4s;
+      filter: brightness(.8) saturate(.9);
+    }
+    .dept-card:hover img {
+      transform: scale(1.07);
+      filter: brightness(.65) saturate(1.1);
+    }
+    .dept-card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.75) 0%, transparent 60%);
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 24px;
+      transition: background .3s;
+    }
+    .dept-card:hover .dept-card-overlay {
+      background: linear-gradient(to top, rgba(200,16,46,.6) 0%, transparent 70%);
+    }
+    .dept-card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .dept-card-capital {
+      font-size: .85rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.7);
+      margin-top: 4px;
+    }
+    .dept-card-arrow {
+      position: absolute; top: 20px; right: 20px;
+      width: 36px; height: 36px;
+      background: var(--amarillo);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transform: scale(.6);
+      transition: opacity .3s, transform .3s;
+    }
+    .dept-card:hover .dept-card-arrow {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .dept-card-arrow svg { width: 16px; height: 16px; }
+
+    /* ── DEPT PAGE ── */
+    .dept-page { padding: 0 0 100px; }
+
+    .dept-hero {
+      position: relative;
+      height: 70vh; min-height: 400px;
+      overflow: hidden;
+    }
+    .dept-hero img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: brightness(.65);
+    }
+    .dept-hero-content {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 60px 80px;
+      background: linear-gradient(to top, rgba(0,0,0,.6) 0%, transparent 60%);
+    }
+    .dept-hero-number {
+      font-size: .8rem;
+      letter-spacing: .4em;
+      text-transform: uppercase;
+      color: var(--amarillo);
+      margin-bottom: 12px;
+    }
+    .dept-hero-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 7vw, 6rem);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+    }
+    .dept-hero-capital {
+      font-size: 1.1rem;
+      color: rgba(255,255,255,.75);
+      margin-top: 10px;
+      font-weight: 300;
+      font-style: italic;
+    }
+
+    .dept-content {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 70px 40px 0;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 80px;
+    }
+    @media(max-width: 800px) {
+      .dept-content { grid-template-columns: 1fr; gap: 40px; }
+      .dept-hero-content { padding: 40px; }
+    }
+
+    .dept-main h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      margin-bottom: 20px;
+      color: var(--negro);
+    }
+    .dept-main p {
+      font-size: 1.15rem;
+      line-height: 1.8;
+      color: #444;
+      margin-bottom: 18px;
+    }
+    .dept-main h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      margin: 40px 0 14px;
+      color: var(--negro);
+    }
+    .attractions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .attraction-item {
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .attraction-icon {
+      width: 32px; height: 32px; flex-shrink: 0;
+      background: var(--amarillo);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .attraction-item span {
+      font-size: 1rem;
+      line-height: 1.4;
+      color: #333;
+    }
+
+    /* SIDEBAR */
+    .dept-sidebar {}
+    .info-card {
+      background: var(--negro);
+      color: #fff;
+      padding: 36px;
+      margin-bottom: 24px;
+    }
+    .info-card h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--amarillo);
+      margin-bottom: 20px;
+      letter-spacing: .05em;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 10px 0;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label {
+      font-size: .8rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: #888;
+    }
+    .info-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      text-align: right;
+    }
+
+    .photo-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .photo-strip img {
+      width: 100%; aspect-ratio: 1;
+      object-fit: cover;
+      filter: saturate(.9);
+      transition: filter .3s;
+    }
+    .photo-strip img:hover { filter: saturate(1.2); }
+
+    /* BACK BTN */
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent;
+      border: 1.5px solid var(--negro);
+      color: var(--negro);
+      font-family: 'Crimson Pro', serif;
+      font-size: .85rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      padding: 10px 22px;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+      margin: 50px 40px 0;
+    }
+    .back-btn:hover { background: var(--negro); color: var(--amarillo); }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid #ddd;
+      padding: 30px 40px;
+      text-align: center;
+      font-size: .85rem;
+      color: var(--gris);
+      margin-top: 80px;
+    }
+
+    /* FADE IN */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .page.active { animation: fadeUp .4s ease; }
+  </style>
+</head>
+<body>
+
+<div class="tricolor"><span></span><span></span><span></span></div>
+
+<header>
+  <p class="header-eyebrow">República Plurinacional</p>
+  <h1>Descubre <em>Bolivia</em></h1>
+  <p class="header-subtitle">Un viaje por sus nueve departamentos, cada uno único en paisaje, historia y cultura.</p>
+</header>
+
+<nav id="mainNav">
+  <span class="nav-logo">Bolivia</span>
+  <a onclick="showPage('home')" class="active" data-page="home">Inicio</a>
+  <a onclick="showPage('chuquisaca')" data-page="chuquisaca">Chuquisaca</a>
+  <a onclick="showPage('cochabamba')" data-page="cochabamba">Cochabamba</a>
+  <a onclick="showPage('beni')" data-page="beni">Beni</a>
+  <a onclick="showPage('lapaz')" data-page="lapaz">La Paz</a>
+  <a onclick="showPage('oruro')" data-page="oruro">Oruro</a>
+  <a onclick="showPage('pando')" data-page="pando">Pando</a>
+  <a onclick="showPage('potosi')" data-page="potosi">Potosí</a>
+  <a onclick="showPage('santacruz')" data-page="santacruz">Santa Cruz</a>
+  <a onclick="showPage('tarija')" data-page="tarija">Tarija</a>
+</nav>
+
+<!-- ══════════════════ HOME ══════════════════ -->
+<div id="home" class="page active">
+  <section id="home-content">
+    <div style="padding:60px 40px 20px; text-align:center;">
+      <p class="grid-intro">Selecciona un departamento para explorar su historia, cultura y atractivos turísticos.</p>
+    </div>
+    <div class="dept-grid" style="max-width:1200px;margin:0 auto;padding:0 40px;">
+
+      <div class="dept-card" onclick="showPage('lapaz')">
+        <img src="lapaz1.jpg" alt="La Paz" loading="lazy"/>
+        <div class="dept-card-overlay">
+          <div class="dept-card-name">La Paz</div>
+          <div class="dept-card-capital">Capital: La Paz / Seat of Gov.</div>
+        </div>
+        <div class="dept-card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      </div>
+
+      <div class="dept-card" onclick="showPage('santacruz')">
+        <img src="santa1.jpg" alt="Santa Cruz" loading="lazy"/>
+        <div class="dept-card-overlay">
+          <div class="dept-card-name">Santa Cruz</div>
+          <div class="dept-card-capital">Capital: Santa Cruz de la Sierra</div>
+        </div>
+        <div class="dept-card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      </div>
+
+      <div class="dept-card" onclick="showPage('cochabamba')">
+        <img src="co.jpg" alt="Cochabamba" loading="lazy"/>
+        <div class="dept-card-overlay">
+          <div class="dept-card-name">Cochabamba</div>
+          <div class="dept-card-capital">Capital: Cochabamba</div>
+        </div>
+        <div class="dept-card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      </div>
+
+      <div class="dept-card" onclick="showPage('potosi')">
+        <img src="po.jpg" alt="Potosí" loading="lazy"/>
+        <div class="dept-card-overlay">
+          <div class="dept-card-name">Potosí</div>
+          <div class="dept-card-capital">Capital: Potosí</div>
+        </div>
+        <div class="dept-card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      </div>
+
+      <div class="dept-card" onclick="showPage('oruro')">
+        <img src="or.jpg" alt="Oruro" loading="lazy"/>
+        <div class="dept-card-overlay">
+          <div class="dept-card-name">Oruro</div>
+          <div class="dept-card-capital">Capital: Oruro</div>
+        </div>
+        <div class="dept-card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      </div>
+
+      <div class="dept-card" onclick="showPage('chuquisaca')">
+        <img src="chu.jpg" alt="Chuquisaca" loading="lazy"/>
+        <div class="dept-card-overlay">
+          <div class="dept-card-name">Chuquisaca</div>
+          <div class="dept-card-capital">Capital: Sucre</div>
+        </div>
+        <div class="dept-card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      </div>
+
+      <div class="dept-card" onclick="showPage('beni')">
+        <img src="be.jpg" alt="Beni" loading="lazy"/>
+        <div class="dept-card-overlay">
+          <div class="dept-card-name">Beni</div>
+          <div class="dept-card-capital">Capital: Trinidad</div>
+        </div>
+        <div class="dept-card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      </div>
+
+      <div class="dept-card" onclick="showPage('tarija')">
+        <img src="ta.jpg" alt="Tarija" loading="lazy"/>
+        <div class="dept-card-overlay">
+          <div class="dept-card-name">Tarija</div>
+          <div class="dept-card-capital">Capital: Tarija</div>
+        </div>
+        <div class="dept-card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      </div>
+
+      <div class="dept-card" onclick="showPage('pando')">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Amazonia_boliviana.jpg/1280px-Amazonia_boliviana.jpg" alt="Pando" loading="lazy"/>
+        <div class="dept-card-overlay">
+          <div class="dept-card-name">Pando</div>
+          <div class="dept-card-capital">Capital: Cobija</div>
+        </div>
+        <div class="dept-card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      </div>
+
+    </div>
+  </section>
+  <footer>© 2025 — Bolivia Turismo · Todos los derechos reservados</footer>
+</div>
+
+<!-- ══════════════════ LA PAZ ══════════════════ -->
+<div id="lapaz" class="page">
+  <div class="dept-page">
+    <button class="back-btn" onclick="showPage('home')">← Volver al inicio</button>
+    <div class="dept-hero">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/LaPaz_desde_elAlto.jpg/1280px-LaPaz_desde_elAlto.jpg" alt="La Paz"/>
+      <div class="dept-hero-content">
+        <div class="dept-hero-number">Departamento 01 · Bolivia</div>
+        <div class="dept-hero-name">La Paz</div>
+        <div class="dept-hero-capital">Sede de Gobierno · Capital: La Paz</div>
+      </div>
+    </div>
+    <div class="dept-content">
+      <div class="dept-main">
+        <h2>La Ciudad de las Nubes</h2>
+        <p>La Paz es la sede de Gobierno de Bolivia y una de las ciudades más altas del mundo, ubicada a más de 3.600 metros sobre el nivel del mar en la Cordillera de los Andes. Su dramático paisaje urbano, rodeado de montañas nevadas y el imponente Illimani, la convierte en una de las ciudades más espectaculares de América del Sur.</p>
+        <p>Fundada en 1548 por los españoles, La Paz alberga una rica mezcla de culturas indígenas y colonial española. Sus mercados coloridos, el famoso teleférico urbano y la vibrante vida nocturna hacen de esta ciudad un destino imperdible.</p>
+        <h3>Atracciones principales</h3>
+        <div class="attractions">
+          <div class="attraction-item"><div class="attraction-icon">🏔️</div><span>Nevado Illimani</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🚡</div><span>Mi Teleférico</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏛️</div><span>Plaza Murillo</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🛍️</div><span>Mercado de las Brujas</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🌙</div><span>Valle de la Luna</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🚴</div><span>Carretera de la Muerte</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🎭</div><span>Teatro Municipal</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏺</div><span>Museo Tiwanaku</span></div>
+        </div>
+      </div>
+      <div class="dept-sidebar">
+        <div class="info-card">
+          <h4>Datos del Departamento</h4>
+          <div class="info-row"><span class="info-label">Capital</span><span class="info-value">La Paz</span></div>
+          <div class="info-row"><span class="info-label">Superficie</span><span class="info-value">133.985 km²</span></div>
+          <div class="info-row"><span class="info-label">Población</span><span class="info-value">~2.9 millones</span></div>
+          <div class="info-row"><span class="info-label">Altitud</span><span class="info-value">3.640 m.s.n.m.</span></div>
+          <div class="info-row"><span class="info-label">Fundación</span><span class="info-value">20 Oct. 1548</span></div>
+          <div class="info-row"><span class="info-label">Clima</span><span class="info-value">Frío de altura</span></div>
+        </div>
+        <div class="photo-strip">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Plaza_Murillo_La_Paz.jpg/640px-Plaza_Murillo_La_Paz.jpg" alt="Plaza Murillo" loading="lazy"/>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Valle_de_la_luna_Bolivia.jpg/640px-Valle_de_la_luna_Bolivia.jpg" alt="Valle de la Luna" loading="lazy"/>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>© 2025 — Bolivia Turismo · Todos los derechos reservados</footer>
+</div>
+
+<!-- ══════════════════ SANTA CRUZ ══════════════════ -->
+<div id="santacruz" class="page">
+  <div class="dept-page">
+    <button class="back-btn" onclick="showPage('home')">← Volver al inicio</button>
+    <div class="dept-hero">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Santa_Cruz_de_la_Sierra_Bolivia.jpg/1280px-Santa_Cruz_de_la_Sierra_Bolivia.jpg" alt="Santa Cruz"/>
+      <div class="dept-hero-content">
+        <div class="dept-hero-number">Departamento 02 · Bolivia</div>
+        <div class="dept-hero-name">Santa Cruz</div>
+        <div class="dept-hero-capital">Motor económico · Capital: Santa Cruz de la Sierra</div>
+      </div>
+    </div>
+    <div class="dept-content">
+      <div class="dept-main">
+        <h2>El Corazón Productivo</h2>
+        <p>Santa Cruz de la Sierra es la ciudad más grande y el motor económico de Bolivia. Este departamento, el más extenso del país, abarca desde la exuberante selva amazónica hasta las llanuras del Chaco, pasando por humedales únicos en el mundo como los Bañados del Izozog.</p>
+        <p>Con un clima cálido y subtropical, Santa Cruz ha experimentado un vertiginoso crecimiento demográfico y económico convirtiéndose en un centro financiero, agroindustrial y cultural de primer orden en Sudamérica.</p>
+        <h3>Atracciones principales</h3>
+        <div class="attractions">
+          <div class="attraction-item"><div class="attraction-icon">🌿</div><span>Parque Amboró</span></div>
+          <div class="attraction-item"><div class="attraction-icon">⛪</div><span>Misiones Jesuíticas</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🦜</div><span>Refugio Los Volcanes</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏙️</div><span>Plaza 24 de Septiembre</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🐊</div><span>Parque Nacional Kaa-Iya</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🎡</div><span>Biocentro Güembé</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🎪</div><span>Feria Exposición</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏖️</div><span>Lago Yapacaní</span></div>
+        </div>
+      </div>
+      <div class="dept-sidebar">
+        <div class="info-card">
+          <h4>Datos del Departamento</h4>
+          <div class="info-row"><span class="info-label">Capital</span><span class="info-value">Sta. Cruz de la Sierra</span></div>
+          <div class="info-row"><span class="info-label">Superficie</span><span class="info-value">370.621 km²</span></div>
+          <div class="info-row"><span class="info-label">Población</span><span class="info-value">~3.4 millones</span></div>
+          <div class="info-row"><span class="info-label">Altitud</span><span class="info-value">416 m.s.n.m.</span></div>
+          <div class="info-row"><span class="info-label">Fundación</span><span class="info-value">26 Feb. 1561</span></div>
+          <div class="info-row"><span class="info-label">Clima</span><span class="info-value">Cálido subtropical</span></div>
+        </div>
+        <div class="photo-strip">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Mision_de_San_Rafael_de_Velasco.jpg/640px-Mision_de_San_Rafael_de_Velasco.jpg" alt="Misiones Jesuíticas" loading="lazy"/>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Amboro_national_park.jpg/640px-Amboro_national_park.jpg" alt="Parque Amboró" loading="lazy"/>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>© 2025 — Bolivia Turismo · Todos los derechos reservados</footer>
+</div>
+
+<!-- ══════════════════ COCHABAMBA ══════════════════ -->
+<div id="cochabamba" class="page">
+  <div class="dept-page">
+    <button class="back-btn" onclick="showPage('home')">← Volver al inicio</button>
+    <div class="dept-hero">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Cochabamba_Bolivia.jpg/1280px-Cochabamba_Bolivia.jpg" alt="Cochabamba"/>
+      <div class="dept-hero-content">
+        <div class="dept-hero-number">Departamento 03 · Bolivia</div>
+        <div class="dept-hero-name">Cochabamba</div>
+        <div class="dept-hero-capital">La Llajta · Capital: Cochabamba</div>
+      </div>
+    </div>
+    <div class="dept-content">
+      <div class="dept-main">
+        <h2>Ciudad Jardín de Bolivia</h2>
+        <p>Cochabamba, conocida como "La Llajta" (que significa "pueblo" en quechua), es famosa por su clima primaveral durante todo el año y su rica tradición gastronómica. Ubicada en el corazón de Bolivia, a 2.558 metros sobre el nivel del mar, es un punto de encuentro entre el altiplano y los valles tropicales.</p>
+        <p>La ciudad alberga el Cristo de la Concordia, una de las estatuas más grandes del mundo, y es reconocida como la capital gastronómica de Bolivia, con platos tradicionales como el pique macho, el silpancho y la chicha.</p>
+        <h3>Atracciones principales</h3>
+        <div class="attractions">
+          <div class="attraction-item"><div class="attraction-icon">✝️</div><span>Cristo de la Concordia</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🌸</div><span>Parque Tunari</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🍽️</div><span>Mercado 25 de Mayo</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏛️</div><span>Plaza 14 de Septiembre</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🦋</div><span>Parque Nacional Carrasco</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🍷</div><span>Valle del Chapare</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏺</div><span>Museo Arqueológico UMSS</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🛶</div><span>Lago Alalay</span></div>
+        </div>
+      </div>
+      <div class="dept-sidebar">
+        <div class="info-card">
+          <h4>Datos del Departamento</h4>
+          <div class="info-row"><span class="info-label">Capital</span><span class="info-value">Cochabamba</span></div>
+          <div class="info-row"><span class="info-label">Superficie</span><span class="info-value">55.631 km²</span></div>
+          <div class="info-row"><span class="info-label">Población</span><span class="info-value">~2.0 millones</span></div>
+          <div class="info-row"><span class="info-label">Altitud</span><span class="info-value">2.558 m.s.n.m.</span></div>
+          <div class="info-row"><span class="info-label">Fundación</span><span class="info-value">1 Ene. 1574</span></div>
+          <div class="info-row"><span class="info-label">Clima</span><span class="info-value">Templado primaveral</span></div>
+        </div>
+        <div class="photo-strip">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Cristo_de_la_Concordia_cochabamba.JPG/640px-Cristo_de_la_Concordia_cochabamba.JPG" alt="Cristo de la Concordia" loading="lazy"/>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Cochabamba_mercado.jpg/640px-Cochabamba_mercado.jpg" alt="Mercado" loading="lazy"/>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>© 2025 — Bolivia Turismo · Todos los derechos reservados</footer>
+</div>
+
+<!-- ══════════════════ POTOSÍ ══════════════════ -->
+<div id="potosi" class="page">
+  <div class="dept-page">
+    <button class="back-btn" onclick="showPage('home')">← Volver al inicio</button>
+    <div class="dept-hero">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Potosi_Bolivia.jpg/1280px-Potosi_Bolivia.jpg" alt="Potosí"/>
+      <div class="dept-hero-content">
+        <div class="dept-hero-number">Departamento 04 · Bolivia</div>
+        <div class="dept-hero-name">Potosí</div>
+        <div class="dept-hero-capital">La Villa Imperial · Capital: Potosí</div>
+      </div>
+    </div>
+    <div class="dept-content">
+      <div class="dept-main">
+        <h2>La Villa Imperial de la Plata</h2>
+        <p>Potosí es una de las ciudades históricas más importantes de América. Fundada en 1546 al pie del Cerro Rico, fue el mayor centro minero del mundo durante el período colonial y hoy es Patrimonio de la Humanidad por la UNESCO. Su riqueza en plata financió durante siglos a la Corona española.</p>
+        <p>El departamento también alberga el Salar de Uyuni, el espejo de sal más grande del planeta, un destino de talla mundial que atrae a millones de viajeros cada año con sus infinitos paisajes blancos y los atardeceres más fotogénicos de la Tierra.</p>
+        <h3>Atracciones principales</h3>
+        <div class="attractions">
+          <div class="attraction-item"><div class="attraction-icon">🧂</div><span>Salar de Uyuni</span></div>
+          <div class="attraction-item"><div class="attraction-icon">⛏️</div><span>Cerro Rico</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🌋</div><span>Reserva Fauna Andina</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏛️</div><span>Casa de la Moneda</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🦩</div><span>Lagunas de Colores</span></div>
+          <div class="attraction-item"><div class="attraction-icon">⛪</div><span>Iglesia de San Lorenzo</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🌄</div><span>Laguna Colorada</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏜️</div><span>Árbol de Piedra</span></div>
+        </div>
+      </div>
+      <div class="dept-sidebar">
+        <div class="info-card">
+          <h4>Datos del Departamento</h4>
+          <div class="info-row"><span class="info-label">Capital</span><span class="info-value">Potosí</span></div>
+          <div class="info-row"><span class="info-label">Superficie</span><span class="info-value">118.218 km²</span></div>
+          <div class="info-row"><span class="info-label">Población</span><span class="info-value">~900.000</span></div>
+          <div class="info-row"><span class="info-label">Altitud</span><span class="info-value">3.976 m.s.n.m.</span></div>
+          <div class="info-row"><span class="info-label">Fundación</span><span class="info-value">10 Nov. 1546</span></div>
+          <div class="info-row"><span class="info-label">Clima</span><span class="info-value">Frío y seco</span></div>
+        </div>
+        <div class="photo-strip">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Uyuni_salt_flat.jpg/640px-Uyuni_salt_flat.jpg" alt="Salar de Uyuni" loading="lazy"/>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Laguna_Colorada.jpg/640px-Laguna_Colorada.jpg" alt="Laguna Colorada" loading="lazy"/>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>© 2025 — Bolivia Turismo · Todos los derechos reservados</footer>
+</div>
+
+<!-- ══════════════════ ORURO ══════════════════ -->
+<div id="oruro" class="page">
+  <div class="dept-page">
+    <button class="back-btn" onclick="showPage('home')">← Volver al inicio</button>
+    <div class="dept-hero">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Salar_de_Uyuni_Bolivien.jpg/1280px-Salar_de_Uyuni_Bolivien.jpg" alt="Oruro"/>
+      <div class="dept-hero-content">
+        <div class="dept-hero-number">Departamento 05 · Bolivia</div>
+        <div class="dept-hero-name">Oruro</div>
+        <div class="dept-hero-capital">Capital del Folklore · Capital: Oruro</div>
+      </div>
+    </div>
+    <div class="dept-content">
+      <div class="dept-main">
+        <h2>Capital Folklórica de Bolivia</h2>
+        <p>Oruro es conocida mundialmente como la "Capital del Folklore de Bolivia" gracias a su espectacular Carnaval, declarado Obra Maestra del Patrimonio Oral e Inmaterial de la Humanidad por la UNESCO. La diablada, la morenada y la kullawada son solo algunas de las danzas que llenan de color y música las calles de la ciudad cada año.</p>
+        <p>Ubicada en el Altiplano boliviano a 3.706 m.s.n.m., Oruro también destaca por su riqueza minera, su arquitectura colonial y la hermosa laguna de Uru Uru en sus afueras.</p>
+        <h3>Atracciones principales</h3>
+        <div class="attractions">
+          <div class="attraction-item"><div class="attraction-icon">🎭</div><span>Carnaval de Oruro</span></div>
+          <div class="attraction-item"><div class="attraction-icon">⛪</div><span>Santuario de la Virgen</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🦜</div><span>Reserva Uru Uru</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏔️</div><span>Nevado Sajama</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🌊</div><span>Lago Poopó</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏛️</div><span>Museo Etnográfico</span></div>
+          <div class="attraction-item"><div class="attraction-icon">⛏️</div><span>Mina San José</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🎪</div><span>Plaza del Folklore</span></div>
+        </div>
+      </div>
+      <div class="dept-sidebar">
+        <div class="info-card">
+          <h4>Datos del Departamento</h4>
+          <div class="info-row"><span class="info-label">Capital</span><span class="info-value">Oruro</span></div>
+          <div class="info-row"><span class="info-label">Superficie</span><span class="info-value">53.588 km²</span></div>
+          <div class="info-row"><span class="info-label">Población</span><span class="info-value">~560.000</span></div>
+          <div class="info-row"><span class="info-label">Altitud</span><span class="info-value">3.706 m.s.n.m.</span></div>
+          <div class="info-row"><span class="info-label">Fundación</span><span class="info-value">1 Nov. 1606</span></div>
+          <div class="info-row"><span class="info-label">Clima</span><span class="info-value">Frío altiplánico</span></div>
+        </div>
+        <div class="photo-strip">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Carnaval_Oruro.jpg/640px-Carnaval_Oruro.jpg" alt="Carnaval de Oruro" loading="lazy"/>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Sajama_Bolivia.jpg/640px-Sajama_Bolivia.jpg" alt="Nevado Sajama" loading="lazy"/>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>© 2025 — Bolivia Turismo · Todos los derechos reservados</footer>
+</div>
+
+<!-- ══════════════════ CHUQUISACA ══════════════════ -->
+<div id="chuquisaca" class="page">
+  <div class="dept-page">
+    <button class="back-btn" onclick="showPage('home')">← Volver al inicio</button>
+    <div class="dept-hero">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Sucre_Bolivia_2.jpg/1280px-Sucre_Bolivia_2.jpg" alt="Chuquisaca"/>
+      <div class="dept-hero-content">
+        <div class="dept-hero-number">Departamento 06 · Bolivia</div>
+        <div class="dept-hero-name">Chuquisaca</div>
+        <div class="dept-hero-capital">La Ciudad Blanca · Capital: Sucre</div>
+      </div>
+    </div>
+    <div class="dept-content">
+      <div class="dept-main">
+        <h2>La Capital Constitucional</h2>
+        <p>Sucre, capital de Chuquisaca y capital constitucional de Bolivia, es conocida como "La Ciudad Blanca" por la uniformidad de sus edificios encalados. Declarada Patrimonio de la Humanidad por la UNESCO en 1991, su centro histórico es uno de los mejor conservados de América Latina.</p>
+        <p>Sucre tiene una profunda importancia histórica: aquí se firmó la Declaración de Independencia de Bolivia en 1825 y alberga la Universidad Mayor de San Francisco Xavier de Chuquisaca, una de las más antiguas de América.</p>
+        <h3>Atracciones principales</h3>
+        <div class="attractions">
+          <div class="attraction-item"><div class="attraction-icon">🦕</div><span>Parque Cretácico (Cal Orcko)</span></div>
+          <div class="attraction-item"><div class="attraction-icon">⛪</div><span>Catedral Metropolitana</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏛️</div><span>Casa de la Libertad</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🌿</div><span>Parque Bolivar</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🎨</div><span>Convento de La Recoleta</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🍫</div><span>Chocolate Para Ti</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏺</div><span>Museo de Arte Indígena</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🌄</div><span>Cerro Churuquela</span></div>
+        </div>
+      </div>
+      <div class="dept-sidebar">
+        <div class="info-card">
+          <h4>Datos del Departamento</h4>
+          <div class="info-row"><span class="info-label">Capital</span><span class="info-value">Sucre</span></div>
+          <div class="info-row"><span class="info-label">Superficie</span><span class="info-value">51.524 km²</span></div>
+          <div class="info-row"><span class="info-label">Población</span><span class="info-value">~680.000</span></div>
+          <div class="info-row"><span class="info-label">Altitud</span><span class="info-value">2.810 m.s.n.m.</span></div>
+          <div class="info-row"><span class="info-label">Fundación</span><span class="info-value">25 May. 1809</span></div>
+          <div class="info-row"><span class="info-label">Clima</span><span class="info-value">Templado de valle</span></div>
+        </div>
+        <div class="photo-strip">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Sucre_Bolivia_Cathedral.jpg/640px-Sucre_Bolivia_Cathedral.jpg" alt="Catedral de Sucre" loading="lazy"/>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Cal_Orcko_dinosaur_tracks.jpg/640px-Cal_Orcko_dinosaur_tracks.jpg" alt="Cal Orcko" loading="lazy"/>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>© 2025 — Bolivia Turismo · Todos los derechos reservados</footer>
+</div>
+
+<!-- ══════════════════ BENI ══════════════════ -->
+<div id="beni" class="page">
+  <div class="dept-page">
+    <button class="back-btn" onclick="showPage('home')">← Volver al inicio</button>
+    <div class="dept-hero">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Llanos_de_Moxos_Bolivia.jpg/1280px-Llanos_de_Moxos_Bolivia.jpg" alt="Beni"/>
+      <div class="dept-hero-content">
+        <div class="dept-hero-number">Departamento 07 · Bolivia</div>
+        <div class="dept-hero-name">Beni</div>
+        <div class="dept-hero-capital">Corazón Verde · Capital: Trinidad</div>
+      </div>
+    </div>
+    <div class="dept-content">
+      <div class="dept-main">
+        <h2>La Amazonia Boliviana</h2>
+        <p>El Beni es el departamento más selvático y acuático de Bolivia. Sus inmensos llanos, ríos caudalosos y bosques tropicales albergan una biodiversidad extraordinaria. Los Llanos de Mojos, con su antigua ingeniería hidráulica prehispánica, son considerados por muchos investigadores como la cuna de civilizaciones muy avanzadas.</p>
+        <p>Trinidad, su capital, es el punto de partida para aventurarse en los ríos Mamoré, Iténez y Beni, donde se pueden avistar delfines rosados de río, caimanes, anacondas y cientos de especies de aves tropicales.</p>
+        <h3>Atracciones principales</h3>
+        <div class="attractions">
+          <div class="attraction-item"><div class="attraction-icon">🐬</div><span>Delfines del Río Mamoré</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🌳</div><span>Parque Nacional Madidi</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🐊</div><span>Reserva del Beni</span></div>
+          <div class="attraction-item"><div class="attraction-icon">⛪</div><span>Misiones Jesuíticas Moxos</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🦅</div><span>Aviturismo en la Selva</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🛶</div><span>Río Iténez</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🎭</div><span>Cabildo de Trinidad</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🌊</div><span>Llanos de Moxos</span></div>
+        </div>
+      </div>
+      <div class="dept-sidebar">
+        <div class="info-card">
+          <h4>Datos del Departamento</h4>
+          <div class="info-row"><span class="info-label">Capital</span><span class="info-value">Trinidad</span></div>
+          <div class="info-row"><span class="info-label">Superficie</span><span class="info-value">213.564 km²</span></div>
+          <div class="info-row"><span class="info-label">Población</span><span class="info-value">~480.000</span></div>
+          <div class="info-row"><span class="info-label">Altitud</span><span class="info-value">236 m.s.n.m.</span></div>
+          <div class="info-row"><span class="info-label">Fundación</span><span class="info-value">13 Jun. 1686</span></div>
+          <div class="info-row"><span class="info-label">Clima</span><span class="info-value">Cálido tropical</span></div>
+        </div>
+        <div class="photo-strip">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Pantanal_Matogrossense_National_Park-106049.jpg/640px-Pantanal_Matogrossense_National_Park-106049.jpg" alt="Selva del Beni" loading="lazy"/>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Bolivia_-_Beni_river_dolphin.jpg/640px-Bolivia_-_Beni_river_dolphin.jpg" alt="Delfín rosado" loading="lazy"/>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>© 2025 — Bolivia Turismo · Todos los derechos reservados</footer>
+</div>
+
+<!-- ══════════════════ TARIJA ══════════════════ -->
+<div id="tarija" class="page">
+  <div class="dept-page">
+    <button class="back-btn" onclick="showPage('home')">← Volver al inicio</button>
+    <div class="dept-hero">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Tarija_Bolivia_downtown.jpg/1280px-Tarija_Bolivia_downtown.jpg" alt="Tarija"/>
+      <div class="dept-hero-content">
+        <div class="dept-hero-number">Departamento 08 · Bolivia</div>
+        <div class="dept-hero-name">Tarija</div>
+        <div class="dept-hero-capital">La Andalucía de Bolivia · Capital: Tarija</div>
+      </div>
+    </div>
+    <div class="dept-content">
+      <div class="dept-main">
+        <h2>La Andalucía Boliviana</h2>
+        <p>Tarija, conocida como "La Andalucía de Bolivia" por su clima benigno, su cultura festiva y sus vinos de alta calidad, es quizás el departamento más pintoresco del país. Los valles tarijeños producen algunos de los mejores vinos a gran altitud del mundo, compitiendo con los mejores de Argentina y Chile.</p>
+        <p>La ciudad de Tarija conserva una fuerte identidad regional, con sus "chapacos" orgullosos de su acento, su música y sus tradiciones. La Fiesta de las Flores y el Carnaval Chapaco son celebraciones únicas que atraen visitantes de todo el país.</p>
+        <h3>Atracciones principales</h3>
+        <div class="attractions">
+          <div class="attraction-item"><div class="attraction-icon">🍷</div><span>Ruta del Vino y Singani</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🦕</div><span>Museo Paleontológico</span></div>
+          <div class="attraction-item"><div class="attraction-icon">⛪</div><span>Catedral de Tarija</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🌊</div><span>Lago La Angostura</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏔️</div><span>Reserva Cordillera de Sama</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🎪</div><span>Carnaval Chapaco</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🌿</div><span>Valle de Concepción</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏛️</div><span>Casa Dorada</span></div>
+        </div>
+      </div>
+      <div class="dept-sidebar">
+        <div class="info-card">
+          <h4>Datos del Departamento</h4>
+          <div class="info-row"><span class="info-label">Capital</span><span class="info-value">Tarija</span></div>
+          <div class="info-row"><span class="info-label">Superficie</span><span class="info-value">37.623 km²</span></div>
+          <div class="info-row"><span class="info-label">Población</span><span class="info-value">~560.000</span></div>
+          <div class="info-row"><span class="info-label">Altitud</span><span class="info-value">1.866 m.s.n.m.</span></div>
+          <div class="info-row"><span class="info-label">Fundación</span><span class="info-value">4 Jul. 1574</span></div>
+          <div class="info-row"><span class="info-label">Clima</span><span class="info-value">Templado y seco</span></div>
+        </div>
+        <div class="photo-strip">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Vinedos_de_Tarija.jpg/640px-Vinedos_de_Tarija.jpg" alt="Viñedos de Tarija" loading="lazy"/>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Tarija_lago_angostura.jpg/640px-Tarija_lago_angostura.jpg" alt="Lago Angostura" loading="lazy"/>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>© 2025 — Bolivia Turismo · Todos los derechos reservados</footer>
+</div>
+
+<!-- ══════════════════ PANDO ══════════════════ -->
+<div id="pando" class="page">
+  <div class="dept-page">
+    <button class="back-btn" onclick="showPage('home')">← Volver al inicio</button>
+    <div class="dept-hero">
+      <img src="foto1.jpg" alt="Pando"/>
+      <div class="dept-hero-content">
+        <div class="dept-hero-number">Departamento 09 · Bolivia</div>
+        <div class="dept-hero-name">Pando</div>
+        <div class="dept-hero-capital">El Pulmón Verde · Capital: Cobija</div>
+      </div>
+    </div>
+    <div class="dept-content">
+      <div class="dept-main">
+        <h2>El Corazón de la Amazonia</h2>
+        <p>Pando es el departamento más pequeño de Bolivia pero uno de los más ricos en biodiversidad. Ubicado en el extremo norte del país, limita con Brasil y Perú, y está casi enteramente cubierto por la selva amazónica. Su capital, Cobija, es una ciudad fronteriza dinámica orillas del río Acre.</p>
+        <p>La economía de Pando se basa principalmente en la recolección de castaña (nuez del Brasil), látex y otros productos no maderables del bosque. El ecoturismo está creciendo gracias a sus reservas naturales vírgenes y su extraordinaria flora y fauna amazónica.</p>
+        <h3>Atracciones principales</h3>
+        <div class="attractions">
+          <div class="attraction-item"><div class="attraction-icon">🌳</div><span>Reserva Natural Manuripi</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🦜</div><span>Observación de Aves</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🛶</div><span>Río Acre y Tahuamanu</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🌊</div><span>Lago Bay</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🥜</div><span>Castañales amazónicos</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🦋</div><span>Bosque Amazónico virgen</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🐆</div><span>Avistamiento de fauna</span></div>
+          <div class="attraction-item"><div class="attraction-icon">🏙️</div><span>Ciudad de Cobija</span></div>
+        </div>
+      </div>
+      <div class="dept-sidebar">
+        <div class="info-card">
+          <h4>Datos del Departamento</h4>
+          <div class="info-row"><span class="info-label">Capital</span><span class="info-value">Cobija</span></div>
+          <div class="info-row"><span class="info-label">Superficie</span><span class="info-value">63.827 km²</span></div>
+          <div class="info-row"><span class="info-label">Población</span><span class="info-value">~140.000</span></div>
+          <div class="info-row"><span class="info-label">Altitud</span><span class="info-value">250 m.s.n.m.</span></div>
+          <div class="info-row"><span class="info-label">Fundación</span><span class="info-value">24 Sep. 1938</span></div>
+          <div class="info-row"><span class="info-label">Clima</span><span class="info-value">Cálido y húmedo</span></div>
+        </div>
+        <div class="photo-strip">
+          <img src="foto2.jpg" alt="Selva Amazónica" loading="lazy"/>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Rio_Acre_Bolivia.jpg/640px-Rio_Acre_Bolivia.jpg" alt="Río Acre" loading="lazy"/>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>© 2025 — Bolivia Turismo · Todos los derechos reservados</footer>
+</div>
+
+<script>
+  function showPage(id) {
+    // Ocultar todas las páginas
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    // Mostrar la página seleccionada
+    document.getElementById(id).classList.add('active');
+    // Actualizar nav activo
+    document.querySelectorAll('nav a').forEach(a => {
+      a.classList.toggle('active', a.dataset.page === id);
+    });
+    // Scroll arriba
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
+<script>
+function showPage(pageId) {
+
+  // Ocultar todas las páginas
+  document.querySelectorAll('.page').forEach(page => {
+    page.classList.remove('active');
+  });
+
+  // Mostrar la página seleccionada
+  document.getElementById(pageId).classList.add('active');
+
+  // Cambiar estado activo del menú
+  document.querySelectorAll('#mainNav a').forEach(link => {
+    link.classList.remove('active');
+  });
+
+  const activeLink = document.querySelector(`#mainNav a[data-page="${pageId}"]`);
+  if(activeLink) activeLink.classList.add('active');
+
+  // Scroll arriba al cambiar de sección
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
